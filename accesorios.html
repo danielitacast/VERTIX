@@ -154,7 +154,7 @@
       <span class="inline-flex items-center gap-1 bg-vertix-violet text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">
         <i data-lucide="zap" class="w-3 h-3"></i> VÉRTIX FLASH
       </span>
-      <span>¡Envío <strong>GRATIS</strong> en compras superiores a <strong>$300.000 COP</strong>! (Menos de $300.000 envío $12.000) • Usa el cupón <strong>VERTIX15</strong></span>
+      <span>¡Envío <strong>GRATIS</strong> en compras desde <strong>$399.000 COP</strong>! En Bogotá cuesta $12.000 y fuera de Bogotá $25.000. • Usa el cupón <strong>VERTIX15</strong></span>
     </div>
   </div>
 
@@ -351,7 +351,7 @@
           </div>
           <div>
             <h3 class="font-display font-bold text-sm text-vertix-charcoal">Envíos a Toda Colombia</h3>
-            <p class="text-xs text-vertix-muted mt-0.5">Gratis desde $300.000 • Pago Contraentrega en Bogotá.</p>
+            <p class="text-xs text-vertix-muted mt-0.5">Gratis desde $399.000 • Bogotá $12.000 • Resto del país $25.000.</p>
           </div>
         </div>
 
@@ -482,7 +482,7 @@
             <span class="vertix-logo-name font-display font-extrabold text-xl text-vertix-charcoal">VÉRTIX</span>
           </div>
           <p class="text-xs text-vertix-muted leading-relaxed">
-            El punto de encuentro donde convergen la moda casual, lo elegante, el calzado y lo alternativo. Envío gratis desde $300.000 COP.
+            El punto de encuentro donde convergen la moda casual, lo elegante, el calzado y lo alternativo. Envío gratis desde $399.000 COP.
           </p>
           <div class="flex flex-wrap items-center gap-2.5 pt-1">
             <a 
@@ -648,7 +648,7 @@
         </button>
       </div>
 
-      <!-- Free Shipping Progress Bar ($300.000 COP) -->
+      <!-- Free Shipping Progress Bar ($399.000 COP) -->
       <div class="px-5 py-3 bg-vertix-lavenderLight border-b border-vertix-lavender">
         <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
           <span id="shippingProgressText" class="text-vertix-charcoal">Agrega productos para envío gratis</span>
@@ -746,15 +746,23 @@
       <div id="cartDrawerFooter" class="hidden p-4 sm:p-5 bg-vertix-smoke border-t border-vertix-lavender space-y-3">
         <div class="space-y-1 text-xs">
           <div class="flex justify-between text-vertix-muted">
-            <span>Subtotal</span>
+            <span>Subtotal sin descuentos</span>
             <span id="summarySubtotal">$0</span>
+          </div>
+          <div id="summaryProductDiscountRow" class="hidden flex justify-between text-emerald-700 font-semibold">
+            <span>Ahorro por productos</span>
+            <span id="summaryProductDiscount">-$0</span>
+          </div>
+          <div id="summaryDiscountedSubtotalRow" class="hidden flex justify-between text-vertix-charcoal font-bold">
+            <span>Queda con descuento</span>
+            <span id="summaryDiscountedSubtotal">$0</span>
           </div>
           <div id="summaryDiscountRow" class="hidden flex justify-between text-vertix-charcoal font-semibold">
             <span>Descuento Cupón</span>
             <span id="summaryDiscount">-$0</span>
           </div>
           <div class="flex justify-between text-vertix-muted">
-            <span>Envío Nacional (<span class="text-[10px]">Gratis desde $300.000</span>)</span>
+            <span>Envío Nacional (<span class="text-[10px]">Gratis desde $399.000</span>)</span>
             <span id="summaryShipping" class="font-bold">$12.000</span>
           </div>
           <div class="flex justify-between font-display font-extrabold text-base text-vertix-charcoal pt-1.5 border-t border-vertix-lavender">
@@ -937,6 +945,35 @@
     // ==========================================
     // 2. APPLICATION STATE & PAGE ROUTING
     // ==========================================
+    const CART_STORAGE_KEY = 'vertix_cart_db';
+
+    function loadPersistedCart() {
+      try {
+        const savedCart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+        if (!Array.isArray(savedCart)) return [];
+
+        return savedCart
+          .map(item => {
+            const product = PRODUCTS.find(p => p.id === item.productId) || item.product;
+            const qty = Number(item.qty);
+            if (!product || !Number.isFinite(qty) || qty < 1) return null;
+            return { product, variant: item.variant, qty: Math.floor(qty) };
+          })
+          .filter(Boolean);
+      } catch (error) {
+        console.warn('No se pudo restaurar el carrito guardado:', error);
+        return [];
+      }
+    }
+
+    function loadPersistedCoupon() {
+      try {
+        return JSON.parse(localStorage.getItem('vertix_cart_coupon') || 'null');
+      } catch (error) {
+        return null;
+      }
+    }
+
     let initialCat = 'Accesorios';
     let state = {
       selectedCategory: initialCat,
@@ -945,9 +982,9 @@
       sortBy: 'featured',
       currentPage: 1,
       itemsPerPage: 8,
-      cart: [],
+      cart: loadPersistedCart(),
       wishlist: [],
-      appliedCoupon: null
+      appliedCoupon: loadPersistedCoupon()
     };
 
     const CATEGORY_PAGES_META = {
@@ -958,12 +995,51 @@
       'Accesorios': { slug: 'accesorios' }
     };
 
-    const FREE_SHIPPING_GOAL = 300000;
-    const STANDARD_SHIPPING_FEE = 12000;
+    const FREE_SHIPPING_GOAL = 399000;
+    const SHIPPING_FEES_BY_CITY = {
+     'Bogotá D.C.': 12000,
+     'Medellín': 25000,
+     'Cali': 25000,
+     'Barranquilla': 25000,
+     'Otra Ciudad (Colombia)': 25000
+    };
     const VALID_COUPONS = {
       'VERTIX15': 0.15,
       'BIENVENIDA10': 0.10
     };
+
+    const CUSTOMERS_STORAGE_KEY = 'vertix_customers_db';
+    function normalizeCustomerPhone(phone) {
+      let digits = String(phone || '').replace(/\D/g, '');
+      if (digits.startsWith('57') && digits.length > 10) digits = digits.slice(2);
+      return digits;
+    }
+    function getCustomerRecord(phone) {
+      const normalizedPhone = normalizeCustomerPhone(phone);
+      if (!normalizedPhone) return null;
+      return (JSON.parse(localStorage.getItem(CUSTOMERS_STORAGE_KEY) || '[]'))
+        .find(customer => normalizeCustomerPhone(customer.phone) === normalizedPhone) || null;
+    }
+    function registerCustomerPurchase(name, phone, orderId, total) {
+      const normalizedPhone = normalizeCustomerPhone(phone);
+      if (!normalizedPhone) return null;
+      const customers = JSON.parse(localStorage.getItem(CUSTOMERS_STORAGE_KEY) || '[]');
+      const index = customers.findIndex(customer => normalizeCustomerPhone(customer.phone) === normalizedPhone);
+      if (index >= 0) {
+        const customer = customers[index];
+        customer.name = name.trim(); customer.phone = normalizedPhone;
+        customer.purchaseCount = Number(customer.purchaseCount || 0) + 1;
+        customer.welcomeCouponUsed = true; customer.lastOrderId = orderId;
+        customer.lastPurchaseTotal = total; customer.lastPurchaseAt = new Date().toISOString();
+        customers[index] = customer;
+      } else {
+        customers.push({ name: name.trim(), phone: normalizedPhone, purchaseCount: 1,
+          welcomeCouponUsed: true, firstOrderId: orderId, lastOrderId: orderId,
+          lastPurchaseTotal: total, firstPurchaseAt: new Date().toISOString(), lastPurchaseAt: new Date().toISOString() });
+      }
+      localStorage.setItem(CUSTOMERS_STORAGE_KEY, JSON.stringify(customers));
+      return customers[index >= 0 ? index : customers.length - 1];
+    }
 
     function formatCOP(amount) {
       return '$' + Math.round(amount).toLocaleString('es-CO');
@@ -1712,9 +1788,10 @@
     function addToCart(productId, variant) {
       const product = PRODUCTS.find(p => p.id === productId);
       if (!product) return;
-
+      if (Number(product.stock || 0) <= 0) { showToast(`😔 "${product.name}" está agotado`); return; }
       const existing = state.cart.find(item => item.product.id === productId && item.variant === variant);
       if (existing) {
+        if (existing.qty >= Number(product.stock || 0)) { showToast(`Solo quedan ${product.stock} unidades disponibles`); return; }
         existing.qty += 1;
       } else {
         state.cart.push({ product, variant, qty: 1 });
@@ -1725,6 +1802,10 @@
     }
 
     function updateItemQty(index, delta) {
+      if (delta > 0 && state.cart[index].qty >= Number(state.cart[index].product.stock || 0)) {
+        showToast(`Solo quedan ${state.cart[index].product.stock} unidades disponibles`);
+        return;
+      }
       state.cart[index].qty += delta;
       if (state.cart[index].qty <= 0) {
         state.cart.splice(index, 1);
@@ -1750,6 +1831,11 @@
       }
     }
 
+    function getShippingFee(city, afterDiscount) {
+      if (afterDiscount >= FREE_SHIPPING_GOAL) return 0;
+      return SHIPPING_FEES_BY_CITY[city] || 25000;
+    }
+
     function handleCityChange() {
       const city = document.getElementById('custCity').value;
       const codRadio = document.getElementById('paymentCodRadio');
@@ -1771,9 +1857,25 @@
         codLabel.classList.remove('cursor-pointer');
         codNotice.classList.remove('hidden');
       }
+
+      const cartSubtotal = state.cart.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+      const couponDiscount = state.appliedCoupon ? Math.round(cartSubtotal * state.appliedCoupon.rate) : 0;
+      const afterDiscount = cartSubtotal - couponDiscount;
+      const shipping = getShippingFee(city, afterDiscount);
+      document.getElementById('summaryShipping').textContent = shipping === 0 ? 'GRATIS' : formatCOP(shipping);
+      document.getElementById('summaryTotal').textContent = `${formatCOP(afterDiscount + shipping)} COP`;
     }
 
     function updateCartUI() {
+      const cartForStorage = state.cart.map(item => ({
+        productId: item.product.id,
+        product: item.product,
+        variant: item.variant,
+        qty: item.qty
+      }));
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartForStorage));
+      localStorage.setItem('vertix_cart_coupon', JSON.stringify(state.appliedCoupon));
+
       const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
       document.getElementById('cartCountBadge').textContent = totalItems;
 
@@ -1813,6 +1915,9 @@
               Talla: ${item.variant}
             </span>
             <p class="font-display font-extrabold text-xs text-vertix-violet mt-1">${formatCOP(item.product.price * item.qty)}</p>
+            ${item.product.oldPrice && item.product.oldPrice > item.product.price
+              ? `<p class="text-[10px] text-vertix-muted line-through">${formatCOP(item.product.oldPrice * item.qty)}</p>`
+              : ''}
           </div>
           <div class="flex items-center gap-1.5 bg-vertix-smoke rounded-xl p-1 border border-vertix-lavender">
             <button onclick="updateItemQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-white text-vertix-charcoal font-bold text-xs flex items-center justify-center hover:bg-vertix-lavender">-</button>
@@ -1822,13 +1927,28 @@
         </div>
       `).join('');
 
+      const originalSubtotal = state.cart.reduce((sum, item) => {
+        const regularPrice = item.product.oldPrice || item.product.price;
+        return sum + regularPrice * item.qty;
+      }, 0);
       const subtotal = state.cart.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+      const productDiscountAmount = Math.max(0, originalSubtotal - subtotal);
       const discountAmount = state.appliedCoupon ? Math.round(subtotal * state.appliedCoupon.rate) : 0;
       const afterDiscount = subtotal - discountAmount;
-      const shipping = afterDiscount >= FREE_SHIPPING_GOAL ? 0 : STANDARD_SHIPPING_FEE;
+      const city = document.getElementById('custCity').value;
+      const shipping = getShippingFee(city, afterDiscount);
       const total = afterDiscount + shipping;
 
-      document.getElementById('summarySubtotal').textContent = formatCOP(subtotal);
+      document.getElementById('summarySubtotal').textContent = formatCOP(originalSubtotal);
+      if (productDiscountAmount > 0) {
+        document.getElementById('summaryProductDiscountRow').classList.remove('hidden');
+        document.getElementById('summaryProductDiscount').textContent = `-${formatCOP(productDiscountAmount)}`;
+        document.getElementById('summaryDiscountedSubtotalRow').classList.remove('hidden');
+        document.getElementById('summaryDiscountedSubtotal').textContent = formatCOP(subtotal);
+      } else {
+        document.getElementById('summaryProductDiscountRow').classList.add('hidden');
+        document.getElementById('summaryDiscountedSubtotalRow').classList.add('hidden');
+      }
       if (discountAmount > 0) {
         document.getElementById('summaryDiscountRow').classList.remove('hidden');
         document.getElementById('summaryDiscount').textContent = `-${formatCOP(discountAmount)}`;
@@ -1884,6 +2004,8 @@
     function submitOrderHybrid(e) {
       e.preventDefault();
       if (state.cart.length === 0) return;
+      const unavailable = state.cart.find(item => item.qty > Number(item.product.stock || 0));
+      if (unavailable) { showToast(`Solo quedan ${unavailable.product.stock} unidades de "${unavailable.product.name}"`); return; }
 
       const name = document.getElementById('custName').value.trim();
       const phone = document.getElementById('custPhone').value.trim();
@@ -1894,7 +2016,7 @@
       const subtotal = state.cart.reduce((sum, item) => sum + item.product.price * item.qty, 0);
       const discountAmount = state.appliedCoupon ? Math.round(subtotal * state.appliedCoupon.rate) : 0;
       const afterDiscount = subtotal - discountAmount;
-      const shipping = afterDiscount >= FREE_SHIPPING_GOAL ? 0 : STANDARD_SHIPPING_FEE;
+      const shipping = getShippingFee(city, afterDiscount);
       const total = afterDiscount + shipping;
 
       const orderId = `VTX-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -1907,17 +2029,25 @@
       existingAdminOrders.unshift({
         id: orderId,
         date: timestamp,
+        createdAt: now.toISOString(),
         customer: name,
         phone: phone,
         city: city,
         address: address,
         items: itemsSummary,
+        itemDetails: state.cart.map(item => ({ productId: item.product.id, name: item.product.name, variant: item.variant, qty: item.qty })),
         payment: payment,
         total: total,
         status: 'Nuevo Pedido',
         notes: state.appliedCoupon ? `Cupón aplicado: ${state.appliedCoupon.code}` : ''
       });
       localStorage.setItem('vertix_orders_db', JSON.stringify(existingAdminOrders));
+      if (typeof registerCustomerPurchase === 'function') registerCustomerPurchase(name, phone, orderId, total);
+      if ('BroadcastChannel' in window) {
+        const orderChannel = new BroadcastChannel('vertix_orders');
+        orderChannel.postMessage({ type: 'new-order', order: existingAdminOrders[0] });
+        orderChannel.close();
+      }
 
       // Build WhatsApp Message to 3161035995
       const itemsLines = state.cart.map(i => `• ${i.qty}x ${i.product.name} [Talla: ${i.variant}] - ${formatCOP(i.product.price * i.qty)}`).join('\n');
@@ -1931,7 +2061,7 @@
         `🛍️ *Detalle del Pedido:*`,
         itemsLines,
         ``,
-        `🚚 *Envío:* ${shipping === 0 ? 'GRATIS (Compra mayor a $300.000)' : formatCOP(shipping)}`,
+        `🚚 *Envío:* ${shipping === 0 ? 'GRATIS (Compra desde $399.000)' : formatCOP(shipping)}`,
         `💰 *TOTAL A PAGAR: ${formatCOP(total)} COP*`,
         ``,
         `¡Hola! Confirmo mi pedido desde la tienda web VÉRTIX.`

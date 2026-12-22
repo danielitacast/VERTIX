@@ -152,7 +152,7 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
     <!-- KPI SUMMARY CARDS -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-4">
       <div class="bg-white rounded-2xl p-4 border border-vertix-lavender shadow-xs">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-vertix-muted">Total Pedidos</span>
@@ -184,6 +184,17 @@
         </div>
         <p id="kpiTotalRevenue" class="font-display font-extrabold text-xl sm:text-2xl text-vertix-violet mt-2">$0</p>
         <p class="text-[11px] text-vertix-muted mt-0.5">Pesos Colombianos (COP)</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-vertix-lavender shadow-xs">
+        <div class="flex items-center justify-between">
+          <span id="monthlyRevenueLabel" class="text-xs font-semibold text-vertix-muted">Recaudado este mes</span>
+          <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <p id="kpiMonthlyRevenue" class="font-display font-extrabold text-xl sm:text-2xl text-emerald-700 mt-2">$0 COP</p>
+        <p id="kpiMonthlyOrders" class="text-[11px] text-vertix-muted mt-0.5">0 pedidos confirmados</p>
       </div>
 
       <div class="bg-white rounded-2xl p-4 border border-vertix-lavender shadow-xs">
@@ -573,6 +584,30 @@
       }
     });
 
+    let lastOrderCount = adminOrders.length;
+    if ('BroadcastChannel' in window) {
+      const orderChannel = new BroadcastChannel('vertix_orders');
+      orderChannel.onmessage = (event) => {
+        if (event.data?.type !== 'new-order') return;
+        adminOrders = JSON.parse(localStorage.getItem('vertix_orders_db') || '[]');
+        lastOrderCount = adminOrders.length;
+        renderOrdersTable();
+        updateOrderSyncLabel();
+        showToast(`🔔 Pedido instantáneo recibido: ${event.data.order?.id || 'Nuevo pedido'}`);
+      };
+    }
+
+    setInterval(() => {
+      const storedOrders = JSON.parse(localStorage.getItem('vertix_orders_db') || '[]');
+      if (storedOrders.length !== lastOrderCount) {
+        adminOrders = storedOrders;
+        lastOrderCount = storedOrders.length;
+        renderOrdersTable();
+        updateOrderSyncLabel();
+        showToast('🔔 ¡Nuevo pedido recibido desde la tienda VÉRTIX!');
+      }
+    }, 2000);
+
     // Shared Default Catalog synced with Customer Storefront
     const DEFAULT_CATALOG = [
       { id: 1, sku: 'VTX-ALT-01', name: 'Chaqueta Alternativa Urban Edge', category: 'Alternativo', price: 159900, oldPrice: 210000, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Negro Carbón', 'Grafito'], stock: 14, image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-girl-in-alternative-fashion-posing-39879-large.mp4', videoCaption: 'Corte estructurado en eco-cuero mate con herrajes metálicos.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 8 },
@@ -693,6 +728,26 @@
       localStorage.setItem('vertix_catalog_db', JSON.stringify(adminProducts));
     }
 
+    function applyDeliveredInventory(order) {
+      if (!order || order.status !== 'Entregado' || order.inventoryApplied) return;
+      if (!Array.isArray(order.itemDetails) || order.itemDetails.length === 0) return;
+
+      let changed = false;
+      order.itemDetails.forEach(detail => {
+        const product = adminProducts.find(item => item.id === Number(detail.productId));
+        if (!product) return;
+        const qty = Number(detail.qty || 0);
+        if (qty <= 0) return;
+        product.stock = Math.max(0, Number(product.stock || 0) - qty);
+        changed = true;
+      });
+
+      if (changed) {
+        order.inventoryApplied = true;
+        syncCatalogStorage();
+      }
+    }
+
     document.getElementById('kpiActiveProducts').textContent = adminProducts.length;
     document.getElementById('tabProductBadge').textContent = adminProducts.length;
 
@@ -711,9 +766,38 @@
         .filter(order => ['Confirmado / Pagado', 'Enviado', 'Entregado'].includes(order.status))
         .reduce((sum, order) => sum + Number(order.total || 0), 0);
 
+      const now = new Date();
+      const monthlyConfirmedOrders = adminOrders.filter(order => {
+        if (!['Confirmado / Pagado', 'Enviado', 'Entregado'].includes(order.status)) return false;
+        let orderDate = order.createdAt ? new Date(order.createdAt) : null;
+
+        if (!orderDate || Number.isNaN(orderDate.getTime())) {
+          const dateMatch = String(order.date || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+          if (dateMatch) {
+            orderDate = new Date(
+              Number(dateMatch[3]),
+              Number(dateMatch[2]) - 1,
+              Number(dateMatch[1])
+            );
+          }
+        }
+
+        return orderDate &&
+          !Number.isNaN(orderDate.getTime()) &&
+          orderDate.getFullYear() === now.getFullYear() &&
+          orderDate.getMonth() === now.getMonth();
+      });
+      const monthlyRevenue = monthlyConfirmedOrders
+        .reduce((sum, order) => sum + Number(order.total || 0), 0);
+
       document.getElementById('kpiTotalOrders').textContent = adminOrders.length;
       document.getElementById('kpiPendingOrders').textContent = pendingOrders;
       document.getElementById('kpiTotalRevenue').textContent = formatCOP(confirmedRevenue);
+      document.getElementById('kpiMonthlyRevenue').textContent = formatCOP(monthlyRevenue);
+      document.getElementById('kpiMonthlyOrders').textContent =
+        `${monthlyConfirmedOrders.length} pedido${monthlyConfirmedOrders.length === 1 ? '' : 's'} confirmado${monthlyConfirmedOrders.length === 1 ? '' : 's'} este mes`;
+      document.getElementById('monthlyRevenueLabel').textContent =
+        `Recaudado en ${now.toLocaleDateString('es-CO', { month: 'long' })}`;
       document.getElementById('tabOrderBadge').textContent = adminOrders.length;
     }
 
@@ -834,6 +918,7 @@
       const order = adminOrders.find(o => o.id === orderId);
       if (order) {
         order.status = newStatus;
+        applyDeliveredInventory(order);
         syncOrdersStorage();
         renderOrdersTable();
         showToast(`✅ Pedido #${orderId} actualizado a "${newStatus}"`);
@@ -889,6 +974,7 @@
         const idx = adminOrders.findIndex(o => o.id === existingId);
         if (idx > -1) {
           adminOrders[idx] = { ...adminOrders[idx], ...payload };
+          applyDeliveredInventory(adminOrders[idx]);
           showToast(`💾 Cambios guardados en pedido #${existingId}`);
         }
       } else {
@@ -897,6 +983,7 @@
         adminOrders.unshift({
           id: newId,
           date: `${now.toLocaleDateString('es-CO')} ${now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`,
+          createdAt: now.toISOString(),
           ...payload
         });
         showToast(`✨ Nuevo pedido #${newId} registrado`);
@@ -945,6 +1032,7 @@
       const newOrder = {
         id: idMatch ? idMatch[1].toUpperCase() : `VTX-${Math.floor(1050 + Math.random() * 8000)}`,
         date: `${now.toLocaleDateString('es-CO')} ${now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}`,
+        createdAt: now.toISOString(),
         customer: nameMatch ? nameMatch[1].trim() : 'Cliente WhatsApp',
         phone: phoneMatch ? phoneMatch[1].trim() : '316 103 5995',
         city: deliveryParts[0].trim(),
