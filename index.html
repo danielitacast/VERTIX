@@ -1966,7 +1966,7 @@
     }
 
     function syncRouteFromLocation() {
-      const genderRoute = window.location.hash.match(/^#\/subpagina-(caballero|dama)$/i);
+      const genderRoute = window.location.hash.match(/^#\/(?:subpagina|genero)-(caballero|dama)$/i);
       if (genderRoute) {
         const gender = genderRoute[1].toLowerCase() === 'caballero' ? 'Caballero' : 'Dama';
         openGenderPage(gender, false);
