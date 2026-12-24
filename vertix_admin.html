@@ -66,7 +66,7 @@
       <div class="flex flex-wrap items-center justify-between h-16 sm:h-20 gap-3">
         
         <!-- Admin Brand -->
-        <a href="v_rtix_e_commerce_de_moda_integral.html" class="flex items-center gap-3 group" title="Ir a la tienda VÉRTIX">
+        <a href="index.html" class="flex items-center gap-3 group" title="Ir a la tienda VÉRTIX">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-vertix-violet to-vertix-violetHover flex items-center justify-center shadow-sm">
             <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M5 7L16 26L27 7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -90,7 +90,7 @@
           </span>
 
           <a
-            href="v_rtix_e_commerce_de_moda_integral.html"
+            href="index.html"
             class="px-3.5 py-2 rounded-xl bg-white hover:bg-vertix-lavenderLight text-vertix-charcoal border border-vertix-violet/40 text-xs font-bold transition flex items-center gap-1.5"
             title="Abrir la tienda VÉRTIX"
           >
@@ -134,6 +134,15 @@
         >
           <i data-lucide="edit-3" class="w-4 h-4 text-vertix-violet"></i>
           <span>Editar Catálogo & Precios (<span id="tabProductBadge">8</span>)</span>
+        </button>
+
+        <button
+          id="tabInventoryBtn"
+          onclick="switchAdminTab('inventory')"
+          class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-vertix-smoke text-vertix-charcoal hover:bg-vertix-lavenderLight transition flex items-center gap-2 shrink-0"
+        >
+          <i data-lucide="boxes" class="w-4 h-4 text-vertix-violet"></i>
+          <span>Inventario</span>
         </button>
 
         <button 
@@ -235,6 +244,7 @@
             <option value="Enviado">🟣 Enviado</option>
             <option value="Entregado">🟢 Entregado</option>
             <option value="Cancelado">🔴 Cancelado</option>
+            <option value="Reembolsado">↩️ Reembolsado</option>
           </select>
 
           <button onclick="openNewOrderModal()" class="px-4 py-2 rounded-xl bg-vertix-violet hover:bg-vertix-violetHover text-white text-xs font-bold transition flex items-center gap-1.5">
@@ -284,6 +294,45 @@
 
       <div id="adminProductsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         VIEW INVENTORY
+         ========================================================== -->
+    <section id="inventorySection" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-vertix-lavender space-y-3">
+        <div>
+          <h2 class="font-display font-bold text-base text-vertix-charcoal">Inventario VÉRTIX</h2>
+          <p class="text-xs text-vertix-muted">Stock disponible, tallas y movimientos asociados a pedidos.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-vertix-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="inventorySearchInput" oninput="renderInventory()" placeholder="Buscar por nombre o SKU..." class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl pl-9 pr-3 py-2 text-xs outline-none focus:border-vertix-violet" />
+          </div>
+          <select id="inventoryCategoryFilter" onchange="renderInventory()" class="bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 text-xs outline-none focus:border-vertix-violet">
+            <option value="Todas">Todas las categorías</option>
+            <option value="Casual">Casual</option>
+            <option value="Elegante">Elegante</option>
+            <option value="Alternativo">Alternativo</option>
+            <option value="Calzado">Calzado</option>
+            <option value="Accesorios">Accesorios</option>
+          </select>
+          <select id="inventoryStatusFilter" onchange="renderInventory()" class="bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 text-xs outline-none focus:border-vertix-violet">
+            <option value="Todos">Todos los estados</option>
+            <option value="Disponible">Disponible</option>
+            <option value="Bajo stock">Bajo stock</option>
+            <option value="Agotado">Agotado</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="inventoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <div class="bg-white p-4 rounded-2xl border border-vertix-lavender">
+        <h3 class="font-display font-bold text-base text-vertix-charcoal mb-3">Bitácora de movimientos</h3>
+        <div id="inventoryHistory" class="space-y-2 max-h-72 overflow-y-auto"></div>
       </div>
     </section>
 
@@ -380,7 +429,7 @@
        MODAL 1: EDIT / CREATE ORDER MODAL
        ========================================================== -->
   <div id="editOrderModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-vertix-lavender space-y-4 my-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-vertix-lavender space-y-4 my-auto">
       <div class="flex items-center justify-between pb-3 border-b border-vertix-lavender">
         <div>
           <h3 id="orderModalTitle" class="font-display font-extrabold text-lg text-vertix-charcoal">Editar Pedido</h3>
@@ -416,6 +465,17 @@
           </div>
         </div>
 
+        <div class="rounded-2xl border border-vertix-lavender bg-vertix-smoke p-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-vertix-violet">Selección del cliente</p>
+              <h4 class="font-display font-bold text-base text-vertix-charcoal">Productos solicitados</h4>
+            </div>
+            <span id="editOrderItemCount" class="px-2.5 py-1 rounded-full bg-white border border-vertix-lavender text-[10px] font-bold text-vertix-violet">0 artículos</span>
+          </div>
+          <div id="editOrderProductCards" class="max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+
         <div>
           <label class="block font-bold text-vertix-charcoal mb-1">Detalle de Productos y Tallas *</label>
           <textarea id="editOrderItems" rows="3" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet"></textarea>
@@ -442,6 +502,7 @@
               <option value="Enviado">Enviado</option>
               <option value="Entregado">Entregado</option>
               <option value="Cancelado">Cancelado</option>
+              <option value="Reembolsado">Reembolsado</option>
             </select>
           </div>
         </div>
@@ -581,8 +642,19 @@
       if (e.key === 'vertix_catalog_db') {
         adminProducts = JSON.parse(e.newValue || '[]');
         renderAdminProducts();
+        renderInventory();
       }
     });
+
+    if ('BroadcastChannel' in window) {
+      const catalogChannel = new BroadcastChannel('vertix_catalog');
+      catalogChannel.onmessage = event => {
+        if (event.data?.type !== 'catalog-updated' || !Array.isArray(event.data.products)) return;
+        adminProducts = event.data.products;
+        renderAdminProducts();
+        renderInventory();
+      };
+    }
 
     let lastOrderCount = adminOrders.length;
     if ('BroadcastChannel' in window) {
@@ -723,6 +795,11 @@
 
     const storedAdminProducts = JSON.parse(localStorage.getItem('vertix_catalog_db') || 'null');
     let adminProducts = Array.isArray(storedAdminProducts) ? storedAdminProducts : DEFAULT_CATALOG;
+    const deletedProductIds = JSON.parse(localStorage.getItem('vertix_deleted_product_ids') || '[]');
+    if (Array.isArray(deletedProductIds) && deletedProductIds.length) {
+      const deletedSet = new Set(deletedProductIds.map(id => Number(id)));
+      adminProducts = adminProducts.filter(product => !deletedSet.has(Number(product.id)));
+    }
     adminProducts = adminProducts.filter(product => product.id !== 2 && product.id !== 11);
     localStorage.setItem('vertix_catalog_db', JSON.stringify(adminProducts));
     [15, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57].forEach(id => {
@@ -732,20 +809,88 @@
       if (existingIndex === -1) {
         adminProducts = [...adminProducts, latestProduct];
       } else {
-        adminProducts[existingIndex] = latestProduct;
+        adminProducts[existingIndex] = {
+          ...latestProduct,
+          stock: Number(adminProducts[existingIndex].stock ?? latestProduct.stock),
+          variantStocks: adminProducts[existingIndex].variantStocks || latestProduct.variantStocks
+        };
       }
     });
+    const finalDeletedIds = JSON.parse(localStorage.getItem('vertix_deleted_product_ids') || '[]');
+    if (Array.isArray(finalDeletedIds) && finalDeletedIds.length) {
+      const finalDeletedSet = new Set(finalDeletedIds.map(id => Number(id)));
+      adminProducts = adminProducts.filter(product => !finalDeletedSet.has(Number(product.id)));
+    }
     localStorage.setItem('vertix_catalog_db', JSON.stringify(adminProducts));
     if (!Array.isArray(storedAdminProducts)) {
       localStorage.setItem('vertix_catalog_db', JSON.stringify(adminProducts));
     }
 
-    function syncCatalogStorage() {
+    const INVENTORY_BASE_STOCK_VERSION = 'vertix-inventory-base-10-2026-12-23';
+    if (localStorage.getItem(INVENTORY_BASE_STOCK_VERSION) !== 'applied') {
+      adminProducts = adminProducts.map(product => {
+        const variants = product.variants?.length ? product.variants : ['Única'];
+        return {
+          ...product,
+          stock: 10,
+          variantStocks: Object.fromEntries(variants.map(variant => [variant, 10]))
+        };
+      });
       localStorage.setItem('vertix_catalog_db', JSON.stringify(adminProducts));
+      localStorage.setItem(INVENTORY_BASE_STOCK_VERSION, 'applied');
     }
 
-    function applyDeliveredInventory(order) {
-      if (!order || order.status !== 'Entregado' || order.inventoryApplied) return;
+    function syncCatalogStorage() {
+      localStorage.setItem('vertix_catalog_db', JSON.stringify(adminProducts));
+      if ('BroadcastChannel' in window) {
+        const catalogChannel = new BroadcastChannel('vertix_catalog');
+        catalogChannel.postMessage({
+          type: 'catalog-updated',
+          products: adminProducts,
+          updatedAt: Date.now()
+        });
+        catalogChannel.close();
+      }
+    }
+
+    const INVENTORY_HISTORY_KEY = 'vertix_inventory_movements';
+
+    function getInventoryHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(INVENTORY_HISTORY_KEY) || '[]');
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function recordInventoryMovement(product, variant, change, orderId, reason) {
+      const history = getInventoryHistory();
+      history.unshift({
+        date: new Date().toISOString(),
+        productId: product.id,
+        productName: product.name,
+        sku: product.sku || '',
+        variant: variant || 'Única',
+        change,
+        orderId: orderId || '',
+        reason: reason || ''
+      });
+      localStorage.setItem(INVENTORY_HISTORY_KEY, JSON.stringify(history.slice(0, 500)));
+    }
+
+    function ensureVariantStocks(product) {
+      if (!product.variantStocks || typeof product.variantStocks !== 'object') {
+        product.variantStocks = {};
+        (product.variants || ['Única']).forEach(variant => {
+          product.variantStocks[variant] = Number(product.stock || 0);
+        });
+      }
+      return product.variantStocks;
+    }
+
+    function applyPaidInventory(order) {
+      const paidStatuses = ['Confirmado / Pagado', 'Enviado', 'Entregado'];
+      if (!order || !paidStatuses.includes(order.status) || order.stockDescontado) return;
       if (!Array.isArray(order.itemDetails) || order.itemDetails.length === 0) return;
 
       let changed = false;
@@ -754,14 +899,51 @@
         if (!product) return;
         const qty = Number(detail.qty || 0);
         if (qty <= 0) return;
+
+        const variant = detail.variant || 'Única';
+        const variantStocks = ensureVariantStocks(product);
+        if (Object.prototype.hasOwnProperty.call(variantStocks, variant)) {
+          variantStocks[variant] = Math.max(0, Number(variantStocks[variant] || 0) - qty);
+        }
         product.stock = Math.max(0, Number(product.stock || 0) - qty);
+        recordInventoryMovement(product, variant, -qty, order.id, 'Descuento por pedido confirmado');
         changed = true;
       });
 
       if (changed) {
-        order.inventoryApplied = true;
+        order.stockDescontado = true;
+        order.stockReintegrado = false;
         syncCatalogStorage();
+        syncOrdersStorage();
+        renderInventory();
       }
+    }
+
+    function restorePaidInventory(order, reason = 'Cancelación o reembolso') {
+      if (!order || !order.stockDescontado || order.stockReintegrado) return;
+      if (!Array.isArray(order.itemDetails) || order.itemDetails.length === 0) return;
+
+      order.itemDetails.forEach(detail => {
+        const product = adminProducts.find(item => item.id === Number(detail.productId));
+        if (!product) return;
+        const qty = Number(detail.qty || 0);
+        if (qty <= 0) return;
+
+        const variant = detail.variant || 'Única';
+        const variantStocks = ensureVariantStocks(product);
+        if (Object.prototype.hasOwnProperty.call(variantStocks, variant)) {
+          variantStocks[variant] = Number(variantStocks[variant] || 0) + qty;
+        }
+        product.stock = Number(product.stock || 0) + qty;
+        recordInventoryMovement(product, variant, qty, order.id, reason);
+      });
+
+      order.stockReintegrado = true;
+      order.stockDescontado = false;
+      order.inventoryApplied = false;
+      syncCatalogStorage();
+      syncOrdersStorage();
+      renderInventory();
     }
 
     document.getElementById('kpiActiveProducts').textContent = adminProducts.length;
@@ -823,9 +1005,56 @@
         'Confirmado / Pagado': 'bg-white border-vertix-violet/40 text-vertix-violet',
         'Enviado': 'bg-vertix-smoke border-vertix-violet/30 text-vertix-charcoal',
         'Entregado': 'bg-vertix-violet text-white border-vertix-violet',
-        'Cancelado': 'bg-white border-vertix-muted/40 text-vertix-muted'
+        'Cancelado': 'bg-white border-vertix-muted/40 text-vertix-muted',
+        'Reembolsado': 'bg-amber-50 border-amber-300 text-amber-800'
       };
       return styles[status] || 'bg-vertix-smoke border-vertix-lavender text-vertix-charcoal';
+    }
+
+    function renderOrderProductCards(order) {
+      const details = Array.isArray(order.itemDetails) ? order.itemDetails : [];
+      if (details.length === 0) {
+        return `<p class="text-xs text-vertix-charcoal font-medium leading-relaxed">${order.items || 'Sin detalle estructurado'}</p>`;
+      }
+
+      const grouped = {};
+      details.forEach(detail => {
+        const product = adminProducts.find(item => item.id === Number(detail.productId));
+        const category = detail.category || product?.category || 'Otros';
+        if (!grouped[category]) grouped[category] = [];
+        grouped[category].push({ ...detail, product });
+      });
+
+      return Object.entries(grouped).map(([category, items]) => `
+        <div class="mb-3 last:mb-0 min-w-[240px]">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-vertix-violet mb-1.5">${category}</p>
+          <div class="grid grid-cols-1 gap-2">
+            ${items.map(detail => {
+              const product = detail.product;
+              const name = detail.name || product?.name || 'Producto';
+              const image = detail.image || product?.image || 'https://placehold.co/160x200/E6E0F8/2D2A32?text=V%C3%89RTIX';
+              const variant = detail.variant || detail.talla || 'Única';
+              const color = detail.color || '';
+              const qty = Number(detail.qty || 1);
+              const unitPrice = Number(detail.unitPrice ?? detail.price ?? product?.price ?? 0);
+              return `
+                <article class="flex gap-2.5 rounded-xl border border-vertix-lavender bg-white p-2">
+                  <img src="${image}" alt="${name}" onerror="this.src='https://placehold.co/160x200/E6E0F8/2D2A32?text=V%C3%89RTIX'" class="w-14 h-16 sm:w-16 sm:h-20 rounded-lg object-cover bg-vertix-smoke shrink-0" />
+                  <div class="min-w-0 flex-1 text-xs">
+                    <p class="font-bold text-vertix-charcoal leading-tight">${name}</p>
+                    <p class="text-[10px] text-vertix-muted mt-1">Talla/variante: <strong class="text-vertix-charcoal">${variant}</strong>${color ? ` · Color: ${color}` : ''}</p>
+                    <div class="flex flex-wrap items-center justify-between gap-1 mt-1.5">
+                      <span class="text-vertix-muted">Cant. <strong class="text-vertix-charcoal">${qty}</strong></span>
+                      <span class="font-extrabold text-vertix-violet">${formatCOP(unitPrice)} c/u</span>
+                    </div>
+                    <p class="text-right text-[11px] font-bold text-vertix-charcoal mt-1">Subtotal ${formatCOP(unitPrice * qty)}</p>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderOrdersTable() {
@@ -871,8 +1100,8 @@
               <p class="text-xs text-vertix-muted">📱 ${order.phone}</p>
               <p class="text-[11px] text-vertix-charcoal mt-0.5">📍 ${order.city} — ${order.address}</p>
             </td>
-            <td class="p-4 max-w-xs">
-              <p class="text-xs text-vertix-charcoal font-medium leading-relaxed">${order.items}</p>
+            <td class="p-4 min-w-[280px] max-w-sm">
+              ${renderOrderProductCards(order)}
               ${order.notes ? `<p class="text-[11px] text-vertix-violet mt-1 bg-vertix-lavenderLight/70 px-2 py-0.5 rounded inline-block">📝 ${order.notes}</p>` : ''}
             </td>
             <td class="p-4 whitespace-nowrap">
@@ -893,6 +1122,7 @@
                 <option value="Enviado" ${order.status === 'Enviado' ? 'selected' : ''}>🟣 Enviado</option>
                 <option value="Entregado" ${order.status === 'Entregado' ? 'selected' : ''}>🟢 Entregado</option>
                 <option value="Cancelado" ${order.status === 'Cancelado' ? 'selected' : ''}>🔴 Cancelado</option>
+                <option value="Reembolsado" ${order.status === 'Reembolsado' ? 'selected' : ''}>↩️ Reembolsado</option>
               </select>
             </td>
             <td class="p-4 whitespace-nowrap text-right">
@@ -934,7 +1164,16 @@
       const order = adminOrders.find(o => o.id === orderId);
       if (order) {
         order.status = newStatus;
-        applyDeliveredInventory(order);
+        if (['Confirmado / Pagado', 'Enviado', 'Entregado'].includes(newStatus)) {
+          applyPaidInventory(order);
+        } else if (['Cancelado', 'Reembolsado'].includes(newStatus)) {
+          if (order.stockDescontado && !order.stockReintegrado) {
+            if (confirm(`¿Deseas reintegrar las unidades del pedido #${order.id} al inventario?`)) {
+              restorePaidInventory(order, newStatus === 'Reembolsado' ? 'Reembolso' : 'Cancelación');
+              showToast(`↩️ Inventario reintegrado por pedido #${orderId}`);
+            }
+          }
+        }
         syncOrdersStorage();
         renderOrdersTable();
         showToast(`✅ Pedido #${orderId} actualizado a "${newStatus}"`);
@@ -957,13 +1196,25 @@
       document.getElementById('editOrderStatus').value = order.status;
       document.getElementById('editOrderNotes').value = order.notes || '';
 
+      const itemCards = document.getElementById('editOrderProductCards');
+      const itemCount = document.getElementById('editOrderItemCount');
+      itemCards.innerHTML = renderOrderProductCards(order);
+      const selectedCount = Array.isArray(order.itemDetails)
+        ? order.itemDetails.reduce((sum, detail) => sum + Number(detail.qty || 1), 0)
+        : 0;
+      itemCount.textContent = `${selectedCount} artículo${selectedCount === 1 ? '' : 's'}`;
+
       document.getElementById('editOrderModal').classList.remove('hidden');
+      lucide.createIcons();
     }
 
     function openNewOrderModal() {
       document.getElementById('orderModalTitle').textContent = 'Crear Nuevo Pedido Manual';
       document.getElementById('editOrderIdHidden').value = '';
       document.getElementById('orderEditForm').reset();
+      document.getElementById('editOrderProductCards').innerHTML =
+        '<p class="text-xs text-vertix-muted text-center py-4">Los productos aparecerán aquí al abrir un pedido creado por el cliente.</p>';
+      document.getElementById('editOrderItemCount').textContent = '0 artículos';
       document.getElementById('editOrderModal').classList.remove('hidden');
     }
 
@@ -990,7 +1241,15 @@
         const idx = adminOrders.findIndex(o => o.id === existingId);
         if (idx > -1) {
           adminOrders[idx] = { ...adminOrders[idx], ...payload };
-          applyDeliveredInventory(adminOrders[idx]);
+          if (['Confirmado / Pagado', 'Enviado', 'Entregado'].includes(payload.status)) {
+            applyPaidInventory(adminOrders[idx]);
+          } else if (['Cancelado', 'Reembolsado'].includes(payload.status) &&
+                     adminOrders[idx].stockDescontado &&
+                     !adminOrders[idx].stockReintegrado) {
+            if (confirm(`¿Deseas reintegrar las unidades del pedido #${existingId} al inventario?`)) {
+              restorePaidInventory(adminOrders[idx], payload.status === 'Reembolsado' ? 'Reembolso' : 'Cancelación');
+            }
+          }
           showToast(`💾 Cambios guardados en pedido #${existingId}`);
         }
       } else {
@@ -1011,6 +1270,12 @@
     }
 
     function deleteOrder(orderId) {
+      const order = adminOrders.find(item => item.id === orderId);
+      if (order?.stockDescontado && !order.stockReintegrado) {
+        if (confirm(`El pedido #${orderId} ya descontó inventario. ¿Deseas reintegrar las unidades antes de eliminarlo?`)) {
+          restorePaidInventory(order, 'Eliminación del pedido');
+        }
+      }
       adminOrders = adminOrders.filter(o => o.id !== orderId);
       syncOrdersStorage();
       renderOrdersTable();
@@ -1179,9 +1444,130 @@
 
     function deleteAdminProduct(id) {
       adminProducts = adminProducts.filter(p => p.id !== id);
+      const deletedIds = JSON.parse(localStorage.getItem('vertix_deleted_product_ids') || '[]');
+      const deletedSet = new Set(Array.isArray(deletedIds) ? deletedIds : []);
+      deletedSet.add(Number(id));
+      localStorage.setItem('vertix_deleted_product_ids', JSON.stringify([...deletedSet]));
       syncCatalogStorage();
       renderAdminProducts();
       showToast('🗑️ Producto eliminado de ambos catálogos');
+    }
+
+    function getInventoryStatus(product) {
+      const stock = Number(product.stock || 0);
+      if (stock <= 0) return 'Agotado';
+      if (stock <= 5) return 'Bajo stock';
+      return 'Disponible';
+    }
+
+    function adjustInventory(productId, delta) {
+      const product = adminProducts.find(item => item.id === Number(productId));
+      if (!product) return;
+      const select = document.getElementById(`inventoryVariant-${productId}`);
+      const variant = select?.value || 'Única';
+      const variantStocks = ensureVariantStocks(product);
+
+      if (Object.prototype.hasOwnProperty.call(variantStocks, variant)) {
+        variantStocks[variant] = Math.max(0, Number(variantStocks[variant] || 0) + delta);
+      }
+      product.stock = Math.max(0, Number(product.stock || 0) + delta);
+      recordInventoryMovement(product, variant, delta, '', 'Ajuste manual');
+      syncCatalogStorage();
+      renderInventory();
+      showToast(`${delta > 0 ? '➕' : '➖'} Inventario actualizado: ${product.name}`);
+    }
+
+    function setInventoryStock(productId) {
+      const product = adminProducts.find(item => item.id === Number(productId));
+      const input = document.getElementById(`inventoryStock-${productId}`);
+      if (!product || !input) return;
+      const newStock = Math.max(0, Number(input.value || 0));
+      const difference = newStock - Number(product.stock || 0);
+      if (difference === 0) return;
+
+      const select = document.getElementById(`inventoryVariant-${productId}`);
+      const variant = select?.value || 'Única';
+      const variantStocks = ensureVariantStocks(product);
+      if (Object.prototype.hasOwnProperty.call(variantStocks, variant)) {
+        variantStocks[variant] = Math.max(0, Number(variantStocks[variant] || 0) + difference);
+      }
+      product.stock = newStock;
+      recordInventoryMovement(product, variant, difference, '', 'Corrección manual');
+      syncCatalogStorage();
+      renderInventory();
+      showToast(`✅ Stock establecido en ${newStock} unidades`);
+    }
+
+    function renderInventory() {
+      const grid = document.getElementById('inventoryGrid');
+      if (!grid) return;
+
+      const query = (document.getElementById('inventorySearchInput')?.value || '').toLowerCase().trim();
+      const category = document.getElementById('inventoryCategoryFilter')?.value || 'Todas';
+      const status = document.getElementById('inventoryStatusFilter')?.value || 'Todos';
+
+      const filtered = adminProducts.filter(product => {
+        const matchesQuery = !query ||
+          product.name.toLowerCase().includes(query) ||
+          (product.sku || '').toLowerCase().includes(query);
+        const matchesCategory = category === 'Todas' || product.category === category;
+        const matchesStatus = status === 'Todos' || getInventoryStatus(product) === status;
+        return matchesQuery && matchesCategory && matchesStatus;
+      });
+
+      grid.innerHTML = filtered.length ? filtered.map(product => {
+        const stockStatus = getInventoryStatus(product);
+        const statusClass = stockStatus === 'Agotado'
+          ? 'bg-red-100 text-red-700 border-red-200'
+          : stockStatus === 'Bajo stock'
+            ? 'bg-amber-100 text-amber-800 border-amber-200'
+            : 'bg-emerald-100 text-emerald-700 border-emerald-200';
+        const variants = product.variants?.length ? product.variants : ['Única'];
+        ensureVariantStocks(product);
+
+        return `
+          <article class="bg-white rounded-2xl border border-vertix-lavender p-4 shadow-xs">
+            <div class="flex gap-3">
+              <img src="${product.image}" alt="${product.name}" onerror="this.src='https://placehold.co/200x250/E6E0F8/2D2A32?text=V%C3%89RTIX'" class="w-20 h-24 rounded-xl object-cover bg-vertix-smoke shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-[10px] font-bold uppercase text-vertix-violet">${product.category}</span>
+                  <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${statusClass}">${stockStatus}</span>
+                </div>
+                <h3 class="font-display font-bold text-sm text-vertix-charcoal mt-1">${product.name}</h3>
+                <p class="text-[10px] text-vertix-muted mt-1">SKU: ${product.sku || 'Sin referencia'}</p>
+                <p class="font-display font-extrabold text-lg text-vertix-violet mt-1">${Number(product.stock || 0)} unidades</p>
+              </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-1 gap-2">
+              <select id="inventoryVariant-${product.id}" class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 text-xs outline-none">
+                ${variants.map(variant => `<option value="${variant}">${variant}</option>`).join('')}
+              </select>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="adjustInventory(${product.id}, -1)" class="w-9 h-9 rounded-xl border border-vertix-lavender bg-white hover:bg-red-50 text-red-700 font-bold">−1</button>
+                <input id="inventoryStock-${product.id}" type="number" min="0" value="${Number(product.stock || 0)}" class="flex-1 min-w-0 bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 text-xs text-center outline-none" />
+                <button type="button" onclick="adjustInventory(${product.id}, 1)" class="w-9 h-9 rounded-xl border border-vertix-lavender bg-white hover:bg-emerald-50 text-emerald-700 font-bold">+1</button>
+              </div>
+              <button type="button" onclick="setInventoryStock(${product.id})" class="w-full px-3 py-2 rounded-xl bg-vertix-violet text-white text-xs font-bold">Guardar stock</button>
+            </div>
+          </article>
+        `;
+      }).join('') : `<div class="md:col-span-2 lg:col-span-3 bg-white rounded-2xl border border-vertix-lavender p-8 text-center text-sm text-vertix-muted">No hay artículos que coincidan con los filtros.</div>`;
+
+      const history = getInventoryHistory();
+      const historyContainer = document.getElementById('inventoryHistory');
+      historyContainer.innerHTML = history.length ? history.slice(0, 50).map(move => `
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-vertix-lavender bg-vertix-smoke px-3 py-2 text-xs">
+          <div class="min-w-0">
+            <p class="font-bold text-vertix-charcoal truncate">${move.productName} · ${move.variant}</p>
+            <p class="text-[10px] text-vertix-muted">${new Date(move.date).toLocaleString('es-CO')}${move.orderId ? ` · Pedido ${move.orderId}` : ''} · ${move.reason || ''}</p>
+          </div>
+          <span class="font-extrabold ${move.change > 0 ? 'text-emerald-700' : 'text-red-700'}">${move.change > 0 ? '+' : ''}${move.change}</span>
+        </div>
+      `).join('') : '<p class="text-xs text-vertix-muted text-center py-4">Aún no hay movimientos registrados.</p>';
+
+      lucide.createIcons();
     }
 
     // ==========================================
@@ -1190,9 +1576,11 @@
     function switchAdminTab(tab) {
       const ordersSec = document.getElementById('ordersSection');
       const productsSec = document.getElementById('productsSection');
+      const inventorySec = document.getElementById('inventorySection');
       const pagesSec = document.getElementById('pagesSection');
       const tabOrdersBtn = document.getElementById('tabOrdersBtn');
       const tabProductsBtn = document.getElementById('tabProductsBtn');
+      const tabInventoryBtn = document.getElementById('tabInventoryBtn');
       const tabPagesBtn = document.getElementById('tabPagesBtn');
 
       const activeClass = 'px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-vertix-violet text-white transition flex items-center gap-2 shrink-0';
@@ -1200,9 +1588,11 @@
 
       ordersSec.classList.add('hidden');
       productsSec.classList.add('hidden');
+      inventorySec.classList.add('hidden');
       pagesSec.classList.add('hidden');
       tabOrdersBtn.className = inactiveClass;
       tabProductsBtn.className = inactiveClass;
+      tabInventoryBtn.className = inactiveClass;
       tabPagesBtn.className = inactiveClass;
 
       if (tab === 'orders') {
@@ -1212,6 +1602,10 @@
         productsSec.classList.remove('hidden');
         tabProductsBtn.className = activeClass;
         renderAdminProducts();
+      } else if (tab === 'inventory') {
+        inventorySec.classList.remove('hidden');
+        tabInventoryBtn.className = activeClass;
+        renderInventory();
       } else if (tab === 'pages') {
         pagesSec.classList.remove('hidden');
         tabPagesBtn.className = activeClass;
@@ -1343,6 +1737,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderOrdersTable();
       renderAdminProducts();
+      renderInventory();
       updateOrderSyncLabel();
       lucide.createIcons();
     });

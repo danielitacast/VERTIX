@@ -66,7 +66,7 @@
       <div class="flex flex-wrap items-center justify-between h-16 sm:h-20 gap-3">
         
         <!-- Admin Brand -->
-        <a href="v_rtix_e_commerce_de_moda_integral.html" class="flex items-center gap-3 group" title="Ir a la tienda VÉRTIX">
+        <a href="index.html" class="flex items-center gap-3 group" title="Ir a la tienda VÉRTIX">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-vertix-violet to-vertix-violetHover flex items-center justify-center shadow-sm">
             <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M5 7L16 26L27 7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -90,7 +90,7 @@
           </span>
 
           <a
-            href="v_rtix_e_commerce_de_moda_integral.html"
+            href="index.html"
             class="px-3.5 py-2 rounded-xl bg-white hover:bg-vertix-lavenderLight text-vertix-charcoal border border-vertix-violet/40 text-xs font-bold transition flex items-center gap-1.5"
             title="Abrir la tienda VÉRTIX"
           >
@@ -369,7 +369,7 @@
        MODAL 1: EDIT / CREATE ORDER MODAL
        ========================================================== -->
   <div id="editOrderModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-vertix-lavender space-y-4 my-auto">
+    <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-vertix-lavender space-y-4 my-auto">
       <div class="flex items-center justify-between pb-3 border-b border-vertix-lavender">
         <div>
           <h3 id="orderModalTitle" class="font-display font-extrabold text-lg text-vertix-charcoal">Editar Pedido</h3>
@@ -403,6 +403,17 @@
             <label class="block font-bold text-vertix-charcoal mb-1">Dirección de Entrega *</label>
             <input type="text" id="editCustAddress" required class="w-full bg-vertix-smoke border border-vertix-lavender rounded-xl px-3 py-2 outline-none focus:border-vertix-violet" />
           </div>
+        </div>
+
+        <div class="rounded-2xl border border-vertix-lavender bg-vertix-smoke p-3">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-vertix-violet">Selección del cliente</p>
+              <h4 class="font-display font-bold text-base text-vertix-charcoal">Productos solicitados</h4>
+            </div>
+            <span id="editOrderItemCount" class="px-2.5 py-1 rounded-full bg-white border border-vertix-lavender text-[10px] font-bold text-vertix-violet">0 artículos</span>
+          </div>
+          <div id="editOrderProductCards" class="max-h-72 overflow-y-auto pr-1 grid grid-cols-1 md:grid-cols-2 gap-2"></div>
         </div>
 
         <div>
@@ -573,6 +584,15 @@
       }
     });
 
+    if ('BroadcastChannel' in window) {
+      const catalogChannel = new BroadcastChannel('vertix_catalog');
+      catalogChannel.onmessage = event => {
+        if (event.data?.type !== 'catalog-updated' || !Array.isArray(event.data.products)) return;
+        adminProducts = event.data.products;
+        renderAdminProducts();
+      };
+    }
+
     // Shared Default Catalog synced with Customer Storefront
     const DEFAULT_CATALOG = [
       { id: 1, sku: 'VTX-ALT-01', name: 'Chaqueta Alternativa Urban Edge', category: 'Alternativo', price: 159900, oldPrice: 210000, discount: 24, variants: ['S', 'M', 'L', 'XL'], colors: ['Negro Carbón', 'Grafito'], stock: 14, image: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80', videoUrl: 'https://assets.mixkit.co/videos/preview/mixkit-girl-in-alternative-fashion-posing-39879-large.mp4', videoCaption: 'Corte estructurado en eco-cuero mate con herrajes metálicos.', sizeGuide: 'S: Pecho 96cm | M: Pecho 102cm | L: Pecho 108cm | XL: Pecho 114cm', complementId: 8 },
@@ -688,16 +708,35 @@
 
     const storedAdminProducts = JSON.parse(localStorage.getItem('vertix_catalog_db') || 'null');
     let adminProducts = Array.isArray(storedAdminProducts) ? storedAdminProducts : DEFAULT_CATALOG;
+    const deletedProductIds = JSON.parse(localStorage.getItem('vertix_deleted_product_ids') || '[]');
+    if (Array.isArray(deletedProductIds) && deletedProductIds.length) {
+      const deletedSet = new Set(deletedProductIds.map(id => Number(id)));
+      adminProducts = adminProducts.filter(product => !deletedSet.has(Number(product.id)));
+    }
     adminProducts = adminProducts.filter(product => product.id !== 2 && product.id !== 11);
     localStorage.setItem('vertix_catalog_db', JSON.stringify(adminProducts));
     const missingCatalogProducts = DEFAULT_CATALOG.filter(product => !adminProducts.some(existing => existing.id === product.id));
     if (missingCatalogProducts.length > 0) adminProducts = [...adminProducts, ...missingCatalogProducts];
+    const finalDeletedIds = JSON.parse(localStorage.getItem('vertix_deleted_product_ids') || '[]');
+    if (Array.isArray(finalDeletedIds) && finalDeletedIds.length) {
+      const finalDeletedSet = new Set(finalDeletedIds.map(id => Number(id)));
+      adminProducts = adminProducts.filter(product => !finalDeletedSet.has(Number(product.id)));
+    }
     if (!Array.isArray(storedAdminProducts)) {
       localStorage.setItem('vertix_catalog_db', JSON.stringify(adminProducts));
     }
 
     function syncCatalogStorage() {
       localStorage.setItem('vertix_catalog_db', JSON.stringify(adminProducts));
+      if ('BroadcastChannel' in window) {
+        const catalogChannel = new BroadcastChannel('vertix_catalog');
+        catalogChannel.postMessage({
+          type: 'catalog-updated',
+          products: adminProducts,
+          updatedAt: Date.now()
+        });
+        catalogChannel.close();
+      }
     }
 
     document.getElementById('kpiActiveProducts').textContent = adminProducts.length;
@@ -733,6 +772,109 @@
         'Cancelado': 'bg-white border-vertix-muted/40 text-vertix-muted'
       };
       return styles[status] || 'bg-vertix-smoke border-vertix-lavender text-vertix-charcoal';
+    }
+
+    function getOrderProductDetails(order) {
+      if (Array.isArray(order.itemDetails) && order.itemDetails.length) {
+        return order.itemDetails.map(detail => {
+          const product = adminProducts.find(item => item.id === Number(detail.productId));
+          return {
+            ...detail,
+            name: detail.name || product?.name || 'Producto',
+            category: detail.category || product?.category || 'Otros',
+            image: detail.image || product?.image || 'https://placehold.co/160x200/E6E0F8/2D2A32?text=V%C3%89RTIX',
+            unitPrice: Number(detail.unitPrice ?? detail.price ?? product?.price ?? 0),
+            variant: detail.variant || detail.talla || 'Única',
+            color: detail.color || '',
+            qty: Number(detail.qty || 1)
+          };
+        });
+      }
+      return [];
+    }
+
+    function renderOrderProductCard(detail) {
+      return `
+        <article class="flex gap-2.5 rounded-xl border border-vertix-lavender bg-white p-2">
+          <img src="${detail.image}" alt="${detail.name}" onerror="this.src='https://placehold.co/160x200/E6E0F8/2D2A32?text=V%C3%89RTIX'" class="w-14 h-16 rounded-lg object-cover bg-vertix-smoke shrink-0" />
+          <div class="min-w-0 flex-1">
+            <p class="font-bold text-vertix-charcoal leading-tight">${detail.name}</p>
+            <p class="text-[10px] text-vertix-muted mt-1">Talla/variante: <strong class="text-vertix-charcoal">${detail.variant}</strong>${detail.color ? ` · Color: ${detail.color}` : ''}</p>
+            <div class="flex flex-wrap items-center justify-between gap-1 mt-1.5">
+              <span class="text-vertix-muted">Cant. <strong class="text-vertix-charcoal">${detail.qty}</strong></span>
+              <span class="font-extrabold text-vertix-violet">${formatCOP(detail.unitPrice)} c/u</span>
+            </div>
+            <p class="text-right text-[11px] font-bold text-vertix-charcoal mt-1">Subtotal ${formatCOP(detail.unitPrice * detail.qty)}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderExpandableOrderProducts(order) {
+      const details = getOrderProductDetails(order);
+      if (!details.length) {
+        return `<p class="text-xs text-vertix-charcoal font-medium leading-relaxed">${order.items || 'Sin detalle estructurado'}</p>`;
+      }
+
+      const grouped = {};
+      details.forEach(detail => {
+        if (!grouped[detail.category]) grouped[detail.category] = [];
+        grouped[detail.category].push(detail);
+      });
+
+      const visibleDetails = details.slice(0, 2);
+      const extraDetails = details.slice(2);
+      const groupedExtra = {};
+      extraDetails.forEach(detail => {
+        if (!groupedExtra[detail.category]) groupedExtra[detail.category] = [];
+        groupedExtra[detail.category].push(detail);
+      });
+
+      const visibleHtml = visibleDetails.map(detail => renderOrderProductCard(detail)).join('');
+      if (!extraDetails.length) {
+        return `<div class="grid grid-cols-1 gap-2 min-w-[280px]">${visibleHtml}</div>`;
+      }
+
+      const extraHtml = Object.entries(groupedExtra).map(([category, items]) => `
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-vertix-violet mb-1">${category}</p>
+          <div class="grid grid-cols-1 gap-2">${items.map(renderOrderProductCard).join('')}</div>
+        </div>
+      `).join('');
+      const panelId = `order-products-${String(order.id).replace(/[^a-zA-Z0-9]/g, '')}`;
+
+      return `
+        <div class="min-w-[280px] max-w-sm">
+          <div class="grid grid-cols-1 gap-2">${visibleHtml}</div>
+          <button type="button"
+            onclick="toggleOrderProducts('${panelId}', this)"
+            class="mt-2 w-full flex items-center justify-between gap-2 rounded-xl border border-vertix-lavender bg-vertix-lavenderLight px-3 py-2 text-[11px] font-bold text-vertix-charcoal hover:border-vertix-violet transition"
+            data-extra-count="${extraDetails.length}"
+            aria-expanded="false">
+            <span>Ver ${extraDetails.length} producto${extraDetails.length === 1 ? '' : 's'} más</span>
+            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+          </button>
+          <div id="${panelId}" class="hidden mt-2 space-y-3">${extraHtml}</div>
+        </div>
+      `;
+    }
+
+    function toggleOrderProducts(panelId, button) {
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+      const opening = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden');
+      button.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      const label = button.querySelector('span');
+      const icon = button.querySelector('[data-lucide]');
+      if (label) {
+        const count = button.dataset.extraCount || '';
+        label.textContent = opening
+          ? `Ocultar productos adicionales`
+          : `Ver ${count} producto${count === '1' ? '' : 's'} más`;
+      }
+      if (icon) icon.style.transform = opening ? 'rotate(180deg)' : '';
+      lucide.createIcons();
     }
 
     function renderOrdersTable() {
@@ -778,8 +920,8 @@
               <p class="text-xs text-vertix-muted">📱 ${order.phone}</p>
               <p class="text-[11px] text-vertix-charcoal mt-0.5">📍 ${order.city} — ${order.address}</p>
             </td>
-            <td class="p-4 max-w-xs">
-              <p class="text-xs text-vertix-charcoal font-medium leading-relaxed">${order.items}</p>
+            <td class="p-4 min-w-[280px] max-w-sm">
+              ${renderExpandableOrderProducts(order)}
               ${order.notes ? `<p class="text-[11px] text-vertix-violet mt-1 bg-vertix-lavenderLight/70 px-2 py-0.5 rounded inline-block">📝 ${order.notes}</p>` : ''}
             </td>
             <td class="p-4 whitespace-nowrap">
@@ -863,13 +1005,26 @@
       document.getElementById('editOrderStatus').value = order.status;
       document.getElementById('editOrderNotes').value = order.notes || '';
 
+      const details = getOrderProductDetails(order);
+      const cards = document.getElementById('editOrderProductCards');
+      cards.innerHTML = details.length
+        ? details.map(renderOrderProductCard).join('')
+        : `<p class="text-xs text-vertix-muted text-center py-4">${order.items || 'Sin detalle estructurado'}</p>`;
+      const selectedCount = details.reduce((sum, detail) => sum + detail.qty, 0);
+      document.getElementById('editOrderItemCount').textContent =
+        `${selectedCount} artículo${selectedCount === 1 ? '' : 's'}`;
+
       document.getElementById('editOrderModal').classList.remove('hidden');
+      lucide.createIcons();
     }
 
     function openNewOrderModal() {
       document.getElementById('orderModalTitle').textContent = 'Crear Nuevo Pedido Manual';
       document.getElementById('editOrderIdHidden').value = '';
       document.getElementById('orderEditForm').reset();
+      document.getElementById('editOrderProductCards').innerHTML =
+        '<p class="text-xs text-vertix-muted text-center py-4 md:col-span-2">Los productos aparecerán aquí al abrir un pedido creado por el cliente.</p>';
+      document.getElementById('editOrderItemCount').textContent = '0 artículos';
       document.getElementById('editOrderModal').classList.remove('hidden');
     }
 
@@ -1082,6 +1237,10 @@
 
     function deleteAdminProduct(id) {
       adminProducts = adminProducts.filter(p => p.id !== id);
+      const deletedIds = JSON.parse(localStorage.getItem('vertix_deleted_product_ids') || '[]');
+      const deletedSet = new Set(Array.isArray(deletedIds) ? deletedIds : []);
+      deletedSet.add(Number(id));
+      localStorage.setItem('vertix_deleted_product_ids', JSON.stringify([...deletedSet]));
       syncCatalogStorage();
       renderAdminProducts();
       showToast('🗑️ Producto eliminado de ambos catálogos');

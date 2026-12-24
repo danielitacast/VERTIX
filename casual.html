@@ -941,12 +941,37 @@
         if (existingIndex === -1) {
           PRODUCTS = [...PRODUCTS, latestProduct];
         } else {
-          PRODUCTS[existingIndex] = latestProduct;
+          PRODUCTS[existingIndex] = {
+            ...latestProduct,
+            stock: Number(PRODUCTS[existingIndex].stock ?? latestProduct.stock),
+            variantStocks: PRODUCTS[existingIndex].variantStocks || latestProduct.variantStocks
+          };
         }
       });
       localStorage.setItem('vertix_catalog_db', JSON.stringify(PRODUCTS));
     }
     localStorage.setItem('vertix_catalog_version', CATALOG_DATA_VERSION);
+
+    const deletedProductIds = JSON.parse(localStorage.getItem('vertix_deleted_product_ids') || '[]');
+    if (Array.isArray(deletedProductIds) && deletedProductIds.length) {
+      const deletedSet = new Set(deletedProductIds.map(id => Number(id)));
+      PRODUCTS = PRODUCTS.filter(product => !deletedSet.has(Number(product.id)));
+      localStorage.setItem('vertix_catalog_db', JSON.stringify(PRODUCTS));
+    }
+
+    const INVENTORY_BASE_STOCK_VERSION = 'vertix-inventory-base-10-2026-12-23';
+    if (localStorage.getItem(INVENTORY_BASE_STOCK_VERSION) !== 'applied') {
+      PRODUCTS = PRODUCTS.map(product => {
+        const variants = product.variants?.length ? product.variants : ['Única'];
+        return {
+          ...product,
+          stock: 10,
+          variantStocks: Object.fromEntries(variants.map(variant => [variant, 10]))
+        };
+      });
+      localStorage.setItem('vertix_catalog_db', JSON.stringify(PRODUCTS));
+      localStorage.setItem(INVENTORY_BASE_STOCK_VERSION, 'applied');
+    }
 
     // Real-time synchronization when products or subpages are edited in VÉRTIX Admin
     window.addEventListener('storage', (e) => {
@@ -965,6 +990,29 @@
         showToast('✨ Configuración de subpáginas y redes actualizada');
       }
     });
+
+    let lastCatalogSyncValue = localStorage.getItem('vertix_catalog_db') || '';
+    if ('BroadcastChannel' in window) {
+      const catalogChannel = new BroadcastChannel('vertix_catalog');
+      catalogChannel.onmessage = event => {
+        if (event.data?.type !== 'catalog-updated' || !Array.isArray(event.data.products)) return;
+        PRODUCTS = event.data.products;
+        localStorage.setItem('vertix_catalog_db', JSON.stringify(PRODUCTS));
+        renderProducts();
+        renderBodyZoneCounts();
+        showToast('✨ Catálogo actualizado en todas las páginas');
+      };
+    }
+    setInterval(() => {
+      const currentCatalogValue = localStorage.getItem('vertix_catalog_db') || '';
+      if (currentCatalogValue === lastCatalogSyncValue) return;
+      lastCatalogSyncValue = currentCatalogValue;
+      const catalog = JSON.parse(currentCatalogValue || '[]');
+      if (!Array.isArray(catalog)) return;
+      PRODUCTS = catalog;
+      renderProducts();
+      renderBodyZoneCounts();
+    }, 1000);
 
     // ==========================================
     // 2. APPLICATION STATE & PAGE ROUTING
@@ -2059,7 +2107,17 @@
         city: city,
         address: address,
         items: itemsSummary,
-        itemDetails: state.cart.map(item => ({ productId: item.product.id, name: item.product.name, variant: item.variant, qty: item.qty })),
+        itemDetails: state.cart.map(item => ({
+          productId: item.product.id,
+          name: item.product.name,
+          category: item.product.category,
+          sku: item.product.sku,
+          image: item.product.image,
+          color: item.variantColor || item.color || '',
+          unitPrice: item.product.price,
+          variant: item.variant,
+          qty: item.qty
+        })),
         payment: payment,
         total: total,
         status: 'Nuevo Pedido',

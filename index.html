@@ -144,6 +144,271 @@
     .shadow-vertix {
       box-shadow: 0 10px 30px -10px rgba(29, 28, 25, 0.28);
     }
+    .vertix-carousel-brand {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      z-index: 1;
+      transform: translate(-50%, -50%);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.25rem, 10vw, 7rem);
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.42);
+      text-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+    }
+    .gender-carousel {
+      position: relative;
+    }
+    .gender-carousel__brand {
+      position: absolute;
+      left: 50%;
+      top: 58%;
+      z-index: 0;
+      transform: translate(-50%, -50%);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(4rem, 12vw, 9rem);
+      font-weight: 700;
+      letter-spacing: -0.06em;
+      text-transform: uppercase;
+      color: rgba(154, 134, 88, 0.22);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+    }
+    .gender-carousel__track {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(150px, 180px);
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding: 4px 48px 8px;
+    }
+    .gender-carousel__track::-webkit-scrollbar {
+      display: none;
+    }
+    .gender-carousel__card {
+      scroll-snap-align: start;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid rgba(230, 221, 204, 0.9);
+      background: #fff;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .gender-carousel__card:hover {
+      transform: translateY(-3px);
+      border-color: #1D1C19;
+    }
+    .gender-carousel__card img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      display: block;
+      background: #F8F5EF;
+    }
+    .gender-carousel__arrow {
+      position: absolute;
+      top: 50%;
+      z-index: 5;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(29, 28, 25, 0.18);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #171714;
+      box-shadow: 0 8px 20px rgba(29, 28, 25, 0.12);
+    }
+    .gender-carousel__arrow--prev { left: 4px; }
+    .gender-carousel__arrow--next { right: 4px; }
+    @media (max-width: 640px) {
+      .gender-carousel__track {
+        grid-auto-columns: 42%;
+        padding-left: 42px;
+        padding-right: 42px;
+      }
+    }
+
+    /* Carrusel editorial circular */
+    .vx-runway {
+      position: relative;
+      width: 100%;
+      padding: 64px 24px 40px;
+      background: radial-gradient(circle at 50% 45%, #f6efe3 0%, #ede3d2 65%, #e5d8c3 100%);
+      color: #141412;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    .vx-runway__stage {
+      position: relative;
+      width: 100%;
+      max-width: 1280px;
+      height: 460px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+    }
+    .vx-runway__bg-word {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(5rem, 18vw, 14rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      text-transform: lowercase;
+      color: rgba(154, 134, 88, 0.28);
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      transition: opacity 0.45s ease, transform 0.6s ease;
+      z-index: 1;
+    }
+    .vx-runway__track {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+    .vx-runway__item {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 240px;
+      height: 360px;
+      transform-origin: center center;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease, filter 0.6s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      user-select: none;
+    }
+    .vx-runway__item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 10px;
+      box-shadow: 0 22px 45px rgba(20, 20, 18, 0.16);
+      background: #fff;
+      pointer-events: none;
+    }
+    .vx-runway__badge {
+      position: absolute;
+      bottom: -14px;
+      background: #141412;
+      color: #f6efe3;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      white-space: nowrap;
+    }
+    .vx-runway__item.is-active .vx-runway__badge {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .vx-runway__arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(20, 20, 18, 0.2);
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(6px);
+      color: #141412;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+    .vx-runway__arrow:hover {
+      background: #141412;
+      color: #f6efe3;
+      transform: translateY(-50%) scale(1.06);
+    }
+    .vx-runway__arrow--prev { left: 8px; }
+    .vx-runway__arrow--next { right: 8px; }
+    .vx-runway__footer {
+      max-width: 1280px;
+      margin: 26px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      z-index: 5;
+      position: relative;
+    }
+    .vx-runway__title {
+      margin: 0 0 4px;
+      font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .vx-runway__subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: rgba(20, 20, 18, 0.72);
+    }
+    .vx-runway__thumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .vx-runway__thumb {
+      width: 34px;
+      height: 46px;
+      padding: 2px;
+      border: 1px solid rgba(20, 20, 18, 0.2);
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+      overflow: hidden;
+    }
+    .vx-runway__thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+    }
+    .vx-runway__thumb.is-active {
+      border: 2px solid #141412;
+      transform: scale(1.14);
+    }
+    @media (max-width: 768px) {
+      .vx-runway { padding: 44px 12px 32px; }
+      .vx-runway__stage { height: 360px; }
+      .vx-runway__item {
+        width: 180px;
+        height: 270px;
+      }
+      .vx-runway__footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
   </style>
 </head>
 <body class="bg-white text-vertix-charcoal antialiased selection:bg-vertix-lavender selection:text-vertix-charcoal">
@@ -319,6 +584,7 @@
         <!-- Publicidad y carrusel principal -->
         <div class="lg:col-span-5">
           <div id="vertixCarousel" class="relative rounded-[28px] overflow-hidden bg-vertix-charcoal shadow-vertix border border-white/50 aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]" aria-label="Publicidad destacada de VÉRTIX">
+            <div class="vertix-carousel-brand" aria-hidden="true">VÉRTIX</div>
             <div class="vertix-carousel-slide active">
               <img src="https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=900&q=85" alt="Colección de calzado VÉRTIX" class="w-full h-full object-cover" />
               <span class="absolute top-4 left-4 rounded-full bg-white/95 text-vertix-charcoal px-3 py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider">Calzado</span>
@@ -391,6 +657,25 @@
     </div>
   </section>
 
+  <!-- CARRUSEL CIRCULAR EDITORIAL -->
+  <section id="vertix-runway" class="vx-runway" aria-label="Carrusel de colección VÉRTIX">
+    <div class="vx-runway__stage">
+      <div id="vxRunwayBgWord" class="vx-runway__bg-word" aria-hidden="true">VÉRTIX</div>
+      <div id="vxRunwayTrack" class="vx-runway__track"></div>
+      <button type="button" class="vx-runway__arrow vx-runway__arrow--prev" id="vxRunwayPrev" aria-label="Anterior">&#8592;</button>
+      <button type="button" class="vx-runway__arrow vx-runway__arrow--next" id="vxRunwayNext" aria-label="Siguiente">&#8594;</button>
+    </div>
+    <div class="vx-runway__footer">
+      <div class="vx-runway__info">
+        <h2 id="vxRunwayTitle" class="vx-runway__title">Colección VÉRTIX</h2>
+        <p id="vxRunwaySubtitle" class="vx-runway__subtitle">
+          Cada prenda en su propio espacio. Haz clic en una miniatura o en el look central.
+        </p>
+      </div>
+      <div id="vxRunwayThumbs" class="vx-runway__thumbs" role="tablist" aria-label="Seleccionar prenda"></div>
+    </div>
+  </section>
+
   <!-- 3. VALUE PROPOSITION BAR (Visible ONLY on "Todos" / Home view) -->
   <section id="valuePropsSection" class="bg-vertix-smoke border-b border-vertix-lavender/60 py-6">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -447,6 +732,23 @@
         <span>Volver al Inicio</span>
       </button>
     </div>
+
+    <!-- Carrusel exclusivo para Caballero / Dama -->
+    <section id="genderCarouselSection" class="hidden mb-8 rounded-3xl border border-vertix-lavender bg-white p-4 sm:p-5">
+      <div class="mb-4 flex items-end justify-between gap-3">
+        <div>
+          <p id="genderCarouselEyebrow" class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-vertix-violet">Colección</p>
+          <h2 id="genderCarouselTitle" class="mt-1 font-display text-2xl font-extrabold text-vertix-charcoal">Selección VÉRTIX</h2>
+        </div>
+        <p id="genderCarouselCount" class="text-xs font-semibold text-vertix-muted"></p>
+      </div>
+      <div class="gender-carousel">
+        <button type="button" id="genderCarouselPrev" class="gender-carousel__arrow gender-carousel__arrow--prev" aria-label="Anterior">←</button>
+        <div class="gender-carousel__brand" aria-hidden="true">VÉRTIX</div>
+        <div id="genderCarouselTrack" class="gender-carousel__track"></div>
+        <button type="button" id="genderCarouselNext" class="gender-carousel__arrow gender-carousel__arrow--next" aria-label="Siguiente">→</button>
+      </div>
+    </section>
 
     <!-- Section Header & Sort Controls -->
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
@@ -1034,12 +1336,37 @@
         if (existingIndex === -1) {
           PRODUCTS = [...PRODUCTS, latestProduct];
         } else {
-          PRODUCTS[existingIndex] = latestProduct;
+          PRODUCTS[existingIndex] = {
+            ...latestProduct,
+            stock: Number(PRODUCTS[existingIndex].stock ?? latestProduct.stock),
+            variantStocks: PRODUCTS[existingIndex].variantStocks || latestProduct.variantStocks
+          };
         }
       });
       localStorage.setItem('vertix_catalog_db', JSON.stringify(PRODUCTS));
     }
+
+    const INVENTORY_BASE_STOCK_VERSION = 'vertix-inventory-base-10-2026-12-23';
+    if (localStorage.getItem(INVENTORY_BASE_STOCK_VERSION) !== 'applied') {
+      PRODUCTS = PRODUCTS.map(product => {
+        const variants = product.variants?.length ? product.variants : ['Única'];
+        return {
+          ...product,
+          stock: 10,
+          variantStocks: Object.fromEntries(variants.map(variant => [variant, 10]))
+        };
+      });
+      localStorage.setItem('vertix_catalog_db', JSON.stringify(PRODUCTS));
+      localStorage.setItem(INVENTORY_BASE_STOCK_VERSION, 'applied');
+    }
     localStorage.setItem('vertix_catalog_version', CATALOG_DATA_VERSION);
+
+    const deletedProductIds = JSON.parse(localStorage.getItem('vertix_deleted_product_ids') || '[]');
+    if (Array.isArray(deletedProductIds) && deletedProductIds.length) {
+      const deletedSet = new Set(deletedProductIds.map(id => Number(id)));
+      PRODUCTS = PRODUCTS.filter(product => !deletedSet.has(Number(product.id)));
+      localStorage.setItem('vertix_catalog_db', JSON.stringify(PRODUCTS));
+    }
 
     // Real-time synchronization when products or subpages are edited in VÉRTIX Admin
     window.addEventListener('storage', (e) => {
@@ -1058,6 +1385,43 @@
         showToast('✨ Configuración de subpáginas y redes actualizada');
       }
     });
+
+    let lastCatalogSyncValue = localStorage.getItem('vertix_catalog_db') || '';
+    if ('BroadcastChannel' in window) {
+      const catalogChannel = new BroadcastChannel('vertix_catalog');
+      catalogChannel.onmessage = event => {
+        if (event.data?.type !== 'catalog-updated' || !Array.isArray(event.data.products)) return;
+        PRODUCTS = event.data.products;
+        localStorage.setItem('vertix_catalog_db', JSON.stringify(PRODUCTS));
+        renderProducts();
+        renderBodyZoneCounts();
+        if (typeof renderGenderCarousel === 'function' && state.selectedGender) {
+          renderGenderCarousel(state.selectedGender);
+        }
+        if (typeof initVertixRunway === 'function' &&
+            !document.getElementById('vertix-runway')?.classList.contains('hidden')) {
+          initVertixRunway();
+        }
+        showToast('✨ Catálogo actualizado en todas las páginas');
+      };
+    }
+    setInterval(() => {
+      const currentCatalogValue = localStorage.getItem('vertix_catalog_db') || '';
+      if (currentCatalogValue === lastCatalogSyncValue) return;
+      lastCatalogSyncValue = currentCatalogValue;
+      const catalog = JSON.parse(currentCatalogValue || '[]');
+      if (!Array.isArray(catalog)) return;
+      PRODUCTS = catalog;
+      renderProducts();
+      renderBodyZoneCounts();
+      if (typeof renderGenderCarousel === 'function' && state.selectedGender) {
+        renderGenderCarousel(state.selectedGender);
+      }
+      if (typeof initVertixRunway === 'function' &&
+          !document.getElementById('vertix-runway')?.classList.contains('hidden')) {
+        initVertixRunway();
+      }
+    }, 1000);
 
     // ==========================================
     // 2. APPLICATION STATE & PAGE ROUTING
@@ -1098,7 +1462,7 @@
       searchQuery: '',
       sortBy: 'featured',
       currentPage: 1,
-      itemsPerPage: 8,
+      itemsPerPage: 16,
       selectedGender: null,
       cart: loadPersistedCart(),
       wishlist: [],
@@ -1260,7 +1624,40 @@
       });
 
       // Sorting
-      if (state.sortBy === 'discount') {
+      if (state.sortBy === 'featured' &&
+          state.selectedCategory === 'Todos' &&
+          !state.selectedBodyZone &&
+          !state.selectedGender &&
+          !state.searchQuery.trim()) {
+        const preferredCategoryOrder = ['Alternativo', 'Elegante', 'Casual', 'Calzado', 'Accesorios'];
+        const variedItems = [];
+        const remainingByCategory = new Map();
+
+        preferredCategoryOrder.forEach(category => {
+          remainingByCategory.set(
+            category,
+            filtered.filter(product => product.category === category)
+          );
+        });
+
+        while (variedItems.length < filtered.length) {
+          let addedInThisRound = false;
+          preferredCategoryOrder.forEach(category => {
+            const categoryItems = remainingByCategory.get(category);
+            if (categoryItems?.length) {
+              variedItems.push(categoryItems.shift());
+              addedInThisRound = true;
+            }
+          });
+          if (!addedInThisRound) break;
+        }
+
+        const includedProducts = new Set(variedItems);
+        filtered = [
+          ...variedItems,
+          ...filtered.filter(product => !includedProducts.has(product))
+        ];
+      } else if (state.sortBy === 'discount') {
         filtered.sort((a, b) => b.discount - a.discount);
       } else if (state.sortBy === 'price-asc') {
         filtered.sort((a, b) => a.price - b.price);
@@ -1440,6 +1837,7 @@
     // 4. FILTERS, SEARCH, SORT & PRESENTATION MODAL
     // ==========================================
     function navigateCategoryPage(category, scrollToCatalog = false) {
+      window.vxRunwayGender = null;
       state.selectedGender = null;
       if (category === 'Todos') {
         const currentFile = decodeURIComponent(window.location.pathname.split('/').pop()).toLowerCase();
@@ -1474,6 +1872,9 @@
         heroSec.classList.remove('hidden');
         valueSec.classList.remove('hidden');
         catBanner.classList.add('hidden');
+        document.getElementById('genderCarouselSection')?.classList.add('hidden');
+        document.getElementById('vertix-runway')?.classList.remove('hidden');
+        initVertixRunway();
         document.getElementById('activeCategoryLabel').textContent = '• Todos los Estilos';
         if (window.location.hash) {
           history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -1482,6 +1883,9 @@
         // Hide Hero & Value Props immediately so products appear right away
         heroSec.classList.add('hidden');
         valueSec.classList.add('hidden');
+        document.getElementById('genderCarouselSection')?.classList.add('hidden');
+        document.getElementById('vertix-runway')?.classList.add('hidden');
+        stopVertixRunway();
         catBanner.classList.remove('hidden');
         const displayCatName = category === 'Personalizada' ? (siteConfig.customCategoryLabel || 'Nueva Colección') : category;
         const rawSubpage = (siteConfig.subpages && siteConfig.subpages[category]) || {
@@ -1518,6 +1922,8 @@
     }
 
     function navigateBodyZonePage(zone, addHistoryEntry = true) {
+      window.vxRunwayGender = null;
+      stopVertixRunway();
       if (!BODY_ZONE_NAMES.includes(zone)) throw new Error(`Zona de producto no reconocida: ${zone}`);
 
       state.selectedCategory = 'Todos';
@@ -1535,6 +1941,8 @@
       document.getElementById('heroSection').classList.add('hidden');
       document.getElementById('valuePropsSection').classList.add('hidden');
       document.getElementById('categoryPageBanner').classList.remove('hidden');
+      document.getElementById('genderCarouselSection')?.classList.add('hidden');
+      document.getElementById('vertix-runway')?.classList.add('hidden');
       document.getElementById('breadcrumbCategory').textContent = zone;
       document.getElementById('categoryPageTitle').textContent = `Colección ${zone} VÉRTIX`;
       document.getElementById('categoryPageDesc').textContent = `Explora nuestra selección de productos e imágenes para ${zone.toLowerCase()}.`;
@@ -1617,6 +2025,52 @@
 
     let selectedRecommendedGender = 'Dama';
 
+    function renderGenderCarousel(gender) {
+      const section = document.getElementById('genderCarouselSection');
+      const track = document.getElementById('genderCarouselTrack');
+      if (!section || !track) return;
+
+      const isCaballero = gender === 'Caballero';
+      const items = isCaballero
+        ? [34, 36, 37, 39, 40, 51]
+            .map(id => PRODUCTS.find(product => product.id === id))
+            .filter(Boolean)
+        : [17, 43, 33, 44, 49, 28]
+            .map(id => PRODUCTS.find(product => product.id === id))
+            .filter(Boolean);
+
+      document.getElementById('genderCarouselEyebrow').textContent =
+        gender === 'Caballero' ? 'Selección masculina' : 'Selección femenina';
+      document.getElementById('genderCarouselTitle').textContent =
+        gender === 'Caballero' ? 'Estilo Caballero' : 'Estilo Dama';
+      document.getElementById('genderCarouselCount').textContent =
+        `${items.length} productos destacados`;
+
+      track.innerHTML = items.map(product => `
+        <article class="gender-carousel__card" onclick="openProductModal(${product.id})" role="button" tabindex="0"
+          onkeydown="if(event.key==='Enter'||event.key===' ') openProductModal(${product.id})">
+          <img src="${product.image}" alt="${product.name}" loading="lazy"
+            onerror="this.src='https://placehold.co/360x450/E6E0F8/2D2A32?text=V%C3%89RTIX'" />
+          <div class="p-3">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-vertix-violet">${product.category}</p>
+            <h3 class="mt-1 font-display text-sm font-bold leading-tight text-vertix-charcoal">${product.name}</h3>
+          </div>
+        </article>
+      `).join('');
+
+      section.classList.remove('hidden');
+      track.scrollTo({ left: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    document.getElementById('genderCarouselPrev')?.addEventListener('click', () => {
+      document.getElementById('genderCarouselTrack')?.scrollBy({ left: -220, behavior: 'smooth' });
+    });
+
+    document.getElementById('genderCarouselNext')?.addEventListener('click', () => {
+      document.getElementById('genderCarouselTrack')?.scrollBy({ left: 220, behavior: 'smooth' });
+    });
+
     function openGenderPage(gender, addHistoryEntry = true) {
       if (gender !== 'Caballero' && gender !== 'Dama') return;
 
@@ -1636,6 +2090,7 @@
       document.getElementById('heroSection').classList.add('hidden');
       document.getElementById('valuePropsSection').classList.add('hidden');
       document.getElementById('categoryPageBanner').classList.remove('hidden');
+      document.getElementById('vertix-runway')?.classList.remove('hidden');
       document.getElementById('breadcrumbCategory').textContent = gender;
       document.getElementById('categoryPageTitle').textContent = `Colección ${gender} VÉRTIX`;
       document.getElementById('categoryPageDesc').textContent = gender === 'Caballero'
@@ -1653,6 +2108,9 @@
         else history.replaceState(null, '', route);
       }
 
+      window.vxRunwayGender = gender;
+      initVertixRunway();
+      renderGenderCarousel(gender);
       renderProducts();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2278,6 +2736,11 @@
         itemDetails: state.cart.map(item => ({
           productId: item.product.id,
           name: item.product.name,
+          category: item.product.category,
+          sku: item.product.sku,
+          image: item.product.image,
+          color: item.variantColor || item.color || '',
+          unitPrice: item.product.price,
           variant: item.variant,
           qty: item.qty
         })),
@@ -2415,6 +2878,185 @@
       restartVertixCarousel();
     }
 
+    function stopVertixRunway() {
+      if (window.vxRunwayAutoTimer) {
+        clearInterval(window.vxRunwayAutoTimer);
+        window.vxRunwayAutoTimer = null;
+      }
+    }
+
+    function initVertixRunway() {
+      const track = document.getElementById('vxRunwayTrack');
+      const thumbsWrap = document.getElementById('vxRunwayThumbs');
+      const bgWord = document.getElementById('vxRunwayBgWord');
+      const titleEl = document.getElementById('vxRunwayTitle');
+      const subtitleEl = document.getElementById('vxRunwaySubtitle');
+      const prevBtn = document.getElementById('vxRunwayPrev');
+      const nextBtn = document.getElementById('vxRunwayNext');
+
+      if (!track || !thumbsWrap) return;
+      track.innerHTML = '';
+      thumbsWrap.innerHTML = '';
+      if (window.vxRunwayAutoTimer) clearInterval(window.vxRunwayAutoTimer);
+
+      const rawProducts = Array.isArray(PRODUCTS) ? PRODUCTS : [];
+      let runwayProducts;
+      if (window.vxRunwayGender === 'Caballero') {
+        runwayProducts = rawProducts.filter(product => {
+          const path = ((product.image || '') + ' ' + ((product.images || []).join(' '))).toLowerCase();
+          return path.includes('/caballero/');
+        }).slice(0, 6);
+      } else if (window.vxRunwayGender === 'Dama') {
+        const femaleRunwayIds = [17, 43, 33, 44, 49, 28];
+        runwayProducts = femaleRunwayIds
+          .map(productId => rawProducts.find(product => product.id === productId))
+          .filter(Boolean);
+      } else {
+        const runwayProductIds = [17, 18, 46, 47, 25, 26, 33, 40, 42, 43];
+        runwayProducts = runwayProductIds
+          .map(productId => rawProducts.find(product => product.id === productId))
+          .filter(Boolean);
+      }
+
+      const items = runwayProducts.map((product, index) => ({
+        name: product.name || product.title || product.nombre || `Look ${index + 1}`,
+        category: product.category || product.categoria || 'VÉRTIX',
+        price: product.price || product.precio || '',
+        image: product.image || product.img || product.imagen || (Array.isArray(product.images) ? product.images[0] : ''),
+        productId: product.id
+      })).filter(item => item.image);
+
+      if (!items.length) return;
+
+      let activeIndex = 0;
+      let autoTimer = null;
+      let touchStart = 0;
+
+      const cardEls = items.map((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'vx-runway__item';
+        card.innerHTML = `
+          <img src="${item.image}" alt="${item.name}" loading="lazy">
+          <span class="vx-runway__badge">${item.name}</span>
+        `;
+        card.addEventListener('click', () => {
+          if (activeIndex !== index) {
+            goTo(index);
+          } else if (item.productId != null) {
+            openProductModal(item.productId);
+          }
+        });
+        track.appendChild(card);
+        return card;
+      });
+
+      const thumbEls = items.map((item, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'vx-runway__thumb';
+        button.setAttribute('aria-label', `Ver ${item.name}`);
+        button.innerHTML = `<img src="${item.image}" alt="${item.name}">`;
+        button.addEventListener('click', () => goTo(index));
+        thumbsWrap.appendChild(button);
+        return button;
+      });
+
+      function render() {
+        const total = items.length;
+        const isMobile = window.innerWidth <= 768;
+        const radiusX = isMobile ? 165 : 360;
+        const radiusZ = isMobile ? 90 : 180;
+
+        cardEls.forEach((card, index) => {
+          let offset = index - activeIndex;
+          if (offset > total / 2) offset -= total;
+          if (offset < -total / 2) offset += total;
+
+          const angle = (offset / total) * Math.PI * 2;
+          const x = Math.sin(angle) * radiusX;
+          const z = (Math.cos(angle) - 1) * radiusZ;
+          const depth = (Math.cos(angle) + 1) / 2;
+          const scale = 0.62 + depth * 0.38;
+          const opacity = offset === 0 ? 1 : Math.max(0.18, depth * 0.92);
+          const blur = offset === 0 ? 0 : (1 - depth) * 4.5;
+          const zIndex = Math.round(depth * 100);
+
+          card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, ${(1 - depth) * -18}px, ${z.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+          card.style.opacity = opacity.toFixed(2);
+          card.style.filter = `blur(${blur.toFixed(1)}px)`;
+          card.style.zIndex = zIndex;
+          card.classList.toggle('is-active', offset === 0);
+        });
+
+        thumbEls.forEach((thumb, index) => {
+          thumb.classList.toggle('is-active', index === activeIndex);
+        });
+
+        const current = items[activeIndex];
+        bgWord.textContent = 'VÉRTIX';
+        titleEl.textContent = current.name;
+        const formattedPrice = typeof current.price === 'number'
+          ? new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(current.price)
+          : current.price;
+        subtitleEl.textContent = `${current.category}${formattedPrice ? ` · ${formattedPrice}` : ''} — ${items.length} looks en pasarela`;
+      }
+
+      function goTo(index) {
+        activeIndex = (index + items.length) % items.length;
+        window.vxRunwayActiveIndex = activeIndex;
+        render();
+        restartAuto();
+      }
+
+      function restartAuto() {
+        clearInterval(autoTimer);
+        clearInterval(window.vxRunwayAutoTimer);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        window.vxRunwayAutoTimer = setInterval(() => {
+          activeIndex = (activeIndex + 1) % items.length;
+          render();
+        }, 3600);
+      }
+
+      if (prevBtn && prevBtn.dataset.runwayReady !== 'true') {
+        prevBtn.addEventListener('click', () => window.vxRunwayGoTo?.(window.vxRunwayActiveIndex - 1));
+        prevBtn.dataset.runwayReady = 'true';
+      }
+      if (nextBtn && nextBtn.dataset.runwayReady !== 'true') {
+        nextBtn.addEventListener('click', () => window.vxRunwayGoTo?.(window.vxRunwayActiveIndex + 1));
+        nextBtn.dataset.runwayReady = 'true';
+      }
+      window.vxRunwayActiveIndex = activeIndex;
+      window.vxRunwayGoTo = index => {
+        window.vxRunwayActiveIndex = index;
+        goTo(index);
+      };
+      if (!window.vxRunwayResizeReady) {
+        window.addEventListener('resize', () => {
+          window.vxRunwayRender?.();
+        });
+        window.vxRunwayResizeReady = true;
+      }
+      window.vxRunwayRender = render;
+
+      const stage = document.querySelector('.vx-runway__stage');
+      if (stage && stage.dataset.runwayTouchReady !== 'true') {
+        stage.addEventListener('touchstart', event => {
+          window.vxRunwayTouchStart = event.changedTouches[0].clientX;
+        }, { passive: true });
+        stage.addEventListener('touchend', event => {
+          const distance = event.changedTouches[0].clientX - window.vxRunwayTouchStart;
+          if (Math.abs(distance) > 45) {
+            window.vxRunwayGoTo?.(window.vxRunwayActiveIndex + (distance > 0 ? -1 : 1));
+          }
+        }, { passive: true });
+        stage.dataset.runwayTouchReady = 'true';
+      }
+
+      render();
+      restartAuto();
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       applySiteConfig();
       renderProducts();
@@ -2423,6 +3065,7 @@
       document.getElementById('custName')?.addEventListener('blur', checkFirstPurchaseCoupon);
       document.getElementById('custPhone')?.addEventListener('blur', checkFirstPurchaseCoupon);
       initVertixCarousel();
+      initVertixRunway();
       lucide.createIcons();
       document.getElementById('welcomeModal').addEventListener('click', event => {
         if (event.target.id === 'welcomeModal') closeWelcomeModal();
